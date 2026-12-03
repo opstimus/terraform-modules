@@ -4,27 +4,29 @@ resource "aws_customer_gateway" "main" {
   type        = "ipsec.1"
   device_name = var.device_name
 
-  tags = {
+  tags = merge(var.tags, {
     Name = "${var.project}-${var.environment}-${var.name}"
-  }
+  })
 }
 
 resource "aws_vpn_gateway" "main" {
   vpc_id = var.vpc_id
 
-  tags = {
+  tags = merge(var.tags, {
     Name = "${var.project}-${var.environment}-${var.name}"
-  }
+  })
 }
 
 resource "aws_cloudwatch_log_group" "tunnel1" {
   name              = "/${var.project}/${var.environment}/tunnel1"
   retention_in_days = 120
+  tags              = var.tags
 }
 
 resource "aws_cloudwatch_log_group" "tunnel2" {
   name              = "/${var.project}/${var.environment}/tunnel2"
   retention_in_days = 120
+  tags              = var.tags
 }
 
 resource "aws_vpn_connection" "main" {
@@ -63,9 +65,9 @@ resource "aws_vpn_connection" "main" {
       log_output_format = "json"
     }
   }
-  tags = {
+  tags = merge(var.tags, {
     Name = "${var.project}-${var.environment}-${var.name}"
-  }
+  })
 }
 
 resource "aws_vpn_connection_route" "main" {

@@ -37,3 +37,9 @@ variable "route_table_ids" {
   type        = list(string)
   description = "List of Route Table IDs to propagate the VPN routes to"
 }
+
+variable "tags" {
+  type        = map(string)
+  description = "A map of tags to assign to the resources."
+  default     = {}
+}

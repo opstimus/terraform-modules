@@ -29,6 +29,7 @@ This Terraform module provisions an AWS Site-to-Site VPN including a Customer Ga
 | vpc_id                        | VPC ID to attach the VPN Gateway                    | `string`        | -       | yes      |
 | local_ipv4_network_cidr       | Remote (on‑prem) CIDR to route through the VPN      | `string`        | -       | yes      |
 | route_table_ids               | List of route table IDs to create routes in         | `list(string)`  | `[]`    | yes      |
+| tags                          | Tags to assign to the resources (Name is always set) | `map(string)`  | `{}`    | no       |
 
 Notes:
 - This module configures the VPN connection with static routes only and creates routes in every route table provided in `route_table_ids` using `for_each`.
