@@ -107,3 +107,20 @@ variable "force_new_deployment" {
   type    = bool
   default = false
 }
+
+variable "enable_ecs_managed_tags" {
+  type        = bool
+  description = "Whether to enable Amazon ECS managed tags (aws:ecs:clusterName, etc.) for tasks in the service."
+  default     = true
+}
+
+variable "propagate_tags" {
+  type        = string
+  description = "Whether to propagate tags to the tasks. Valid values: SERVICE, TASK_DEFINITION, NONE."
+  default     = "SERVICE"
+
+  validation {
+    condition     = contains(["SERVICE", "TASK_DEFINITION", "NONE"], var.propagate_tags)
+    error_message = "propagate_tags must be one of SERVICE, TASK_DEFINITION, NONE."
+  }
+}

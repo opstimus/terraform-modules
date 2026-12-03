@@ -6,6 +6,8 @@ resource "aws_ecs_service" "main" {
   enable_execute_command             = true
   wait_for_steady_state              = true
   force_new_deployment               = var.force_new_deployment
+  enable_ecs_managed_tags            = var.enable_ecs_managed_tags
+  propagate_tags                     = var.propagate_tags
   deployment_maximum_percent         = var.deployment_maximum_percent
   deployment_minimum_healthy_percent = var.deployment_minimum_healthy_percent
 

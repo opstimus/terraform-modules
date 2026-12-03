@@ -43,6 +43,8 @@ This Terraform module creates an ECS Service with optional CloudWatch Alarms for
 | capacity_provider_fargate_weight     | Weight for FARGATE capacity provider              | `number`       | `1`     | no       |
 | capacity_provider_fargate_spot_weight| Weight for FARGATE_SPOT capacity provider         | `number`       | `0`     | no       |
 | force_new_deployment                 | Force a new deployment of the service             | `bool`         | `false` | no       |
+| enable_ecs_managed_tags              | Enable ECS managed tags for tasks                 | `bool`         | `true`  | no       |
+| propagate_tags                       | Propagate tags to tasks (SERVICE, TASK_DEFINITION, NONE) | `string` | `"SERVICE"` | no |
 | tags                                 | tags                                              | `map(string)`  | `{}`    |    no    |
 
 ## Outputs
