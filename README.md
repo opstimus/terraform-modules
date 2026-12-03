@@ -60,7 +60,7 @@ don't edit the table by hand.
 | `aws-ecs-autoscaling-scheduled` | [v2.0.0](https://github.com/opstimus/terraform-modules/tree/aws-ecs-autoscaling-scheduled/v2.0.0) |
 | `aws-ecs-autoscaling-standard` | [v2.0.0](https://github.com/opstimus/terraform-modules/tree/aws-ecs-autoscaling-standard/v2.0.0) |
 | `aws-ecs-cluster` | [v2.1.0](https://github.com/opstimus/terraform-modules/tree/aws-ecs-cluster/v2.1.0) |
-| `aws-ecs-service` | [v2.0.0](https://github.com/opstimus/terraform-modules/tree/aws-ecs-service/v2.0.0) |
+| `aws-ecs-service` | [v2.1.0](https://github.com/opstimus/terraform-modules/tree/aws-ecs-service/v2.1.0) |
 | `aws-ecs-task` | [v1.1.0](https://github.com/opstimus/terraform-modules/tree/aws-ecs-task/v1.1.0) |
 | `aws-efs` | [v2.0.0](https://github.com/opstimus/terraform-modules/tree/aws-efs/v2.0.0) |
 | `aws-elasticache-redis` | [v2.2.0](https://github.com/opstimus/terraform-modules/tree/aws-elasticache-redis/v2.2.0) |
