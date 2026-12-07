@@ -109,7 +109,7 @@ resource "oci_psql_db_system" "main" {
 
       odsp_insight_list {
         insight_type             = "QUERY_INSIGHT"
-        retention_period_in_days = 14
+        retention_period_in_days = 7
       }
     }
   }
