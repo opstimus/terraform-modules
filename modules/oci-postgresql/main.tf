@@ -101,6 +101,19 @@ resource "oci_psql_db_system" "main" {
     backup_id   = var.db_source_type == "BACKUP" ? var.db_backup_id : null
   }
 
+  dynamic "odsp_insight_details" {
+    for_each = var.enable_query_insights == "ENABLED" ? [1] : []
+
+    content {
+      kind = "ENABLED"
+
+      odsp_insight_list {
+        insight_type             = "QUERY_INSIGHT"
+        retention_period_in_days = 14
+      }
+    }
+  }
+
   lifecycle {
     ignore_changes = [instance_count] # let null_resource handle scaling
   }

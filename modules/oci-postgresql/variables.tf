@@ -118,3 +118,14 @@ variable "tags" {
   type        = map(string)
   default     = null
 }
+
+variable "enable_query_insights" {
+  description = "Set to \"ENABLED\" to enable OCI Database Insights (query insights) on the DB system."
+  type        = string
+  default     = "DISABLED"
+
+  validation {
+    condition     = contains(["ENABLED", "DISABLED"], var.enable_query_insights)
+    error_message = "enable_query_insights must be either \"ENABLED\" or \"DISABLED\"."
+  }
+}
