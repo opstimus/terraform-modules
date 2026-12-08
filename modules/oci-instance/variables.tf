@@ -116,6 +116,18 @@ variable "kms_key_id" {
   default     = null
 }
 
+variable "user_data" {
+  description = "Cloud-init user data as plain text (the module base64-encodes it). Runs on first boot only."
+  type        = string
+  default     = null
+}
+
+variable "additional_kms_policy_statements" {
+  description = "Extra statements to append to the KMS service access policy. Only used when kms_key_id is set."
+  type        = list(string)
+  default     = []
+}
+
 variable "tags" {
   description = "Free-form tags to apply to the instance resources."
   type        = map(string)

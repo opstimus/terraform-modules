@@ -1,3 +1,14 @@
+resource "oci_identity_policy" "kms_service_access" {
+  count          = var.kms_key_id != null ? 1 : 0
+  compartment_id = var.compartment_id
+  name           = "${var.name}-kms-service-access"
+  description    = "Allow OCI services to use Vault keys in ${var.name}"
+  statements = concat(
+    ["Allow service blockstorage to use keys in compartment id ${var.compartment_id}"],
+    var.additional_kms_policy_statements,
+  )
+}
+
 resource "oci_core_network_security_group" "main" {
   compartment_id = var.compartment_id
   vcn_id         = var.vcn_id
@@ -87,6 +98,13 @@ resource "oci_core_instance" "main" {
     kms_key_id              = var.kms_key_id
   }
 
+  metadata = merge(
+    {
+      ssh_authorized_keys = file("${path.root}/ssh_keys/${var.environment}/${var.name}/authorized_keys.pub")
+    },
+    var.user_data != null ? { user_data = base64encode(var.user_data) } : {},
+  )
+
   lifecycle {
     ignore_changes = [
       metadata,
@@ -94,11 +112,9 @@ resource "oci_core_instance" "main" {
     ]
   }
 
-  metadata = {
-    ssh_authorized_keys = file("${path.root}/ssh_keys/${var.environment}/${var.name}/authorized_keys.pub")
-  }
-
   preserve_boot_volume = false
+
+  depends_on = [oci_identity_policy.kms_service_access]
 }
 
 data "oci_core_vnic_attachments" "main" {
