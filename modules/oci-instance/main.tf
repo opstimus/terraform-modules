@@ -1,5 +1,4 @@
 resource "oci_identity_policy" "kms_service_access" {
-  count          = var.kms_key_id != null ? 1 : 0
   compartment_id = var.compartment_id
   name           = "${var.name}-kms-service-access"
   description    = "Allow OCI services to use Vault keys in ${var.name}"

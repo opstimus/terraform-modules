@@ -123,7 +123,7 @@ variable "user_data" {
 }
 
 variable "additional_kms_policy_statements" {
-  description = "Extra statements to append to the KMS service access policy. Only used when kms_key_id is set."
+  description = "Extra statements to append to the KMS service access policy."
   type        = list(string)
   default     = []
 }

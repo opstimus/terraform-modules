@@ -42,7 +42,7 @@ This module provisions an OCI compute instance with a dedicated Network Security
 | source_type | The type of the source for the instance. | `string` | `"image"` | no |
 | kms_key_id | The OCID of the KMS key to encrypt the boot volume. | `string` | `null` | no |
 | user_data | Cloud-init user data as plain text; the module base64-encodes it, so don't encode it yourself. To use a file, pass its content: `file("${path.module}/cloud-init.yaml")`. Runs on first boot only. | `string` | `null` | no |
-| additional_kms_policy_statements | Extra statements to append to the KMS service access policy. Only used when kms_key_id is set. | `list(string)` | `[]` | no |
+| additional_kms_policy_statements | Extra statements to append to the KMS service access policy. | `list(string)` | `[]` | no |
 | tags | Free-form tags to apply to the instance resources. | `map(string)` | `null` | no |
 
 ## Outputs
