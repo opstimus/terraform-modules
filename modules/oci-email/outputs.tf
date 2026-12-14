@@ -33,13 +33,3 @@ output "approved_sender_ids" {
   description = "Map of approved sender email addresses to their OCIDs."
   value       = { for email, sender in oci_email_sender.main : email => sender.id }
 }
-
-output "smtp_endpoint" {
-  description = "The SMTP submission endpoint for the region."
-  value       = data.oci_email_configuration.main.smtp_submit_endpoint
-}
-
-output "http_submit_endpoint" {
-  description = "The HTTPS submission endpoint for the region."
-  value       = data.oci_email_configuration.main.http_submit_endpoint
-}

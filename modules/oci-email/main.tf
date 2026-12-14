@@ -1,7 +1,3 @@
-data "oci_email_configuration" "main" {
-  compartment_id = var.compartment_id
-}
-
 resource "oci_email_email_domain" "main" {
   compartment_id = var.compartment_id
   name           = var.domain_name

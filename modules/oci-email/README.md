@@ -2,7 +2,7 @@
 
 ## Description
 
-Provisions Oracle Cloud Infrastructure Email Delivery for a sending domain: an email domain, a DKIM signing key, approved senders, and an optional custom return path. It also exposes the regional SMTP and HTTPS submission endpoints.
+Provisions Oracle Cloud Infrastructure Email Delivery for a sending domain: an email domain, a DKIM signing key, approved senders, and an optional custom return path.
 
 The SMTP user and its `email-family` policy are identity resources, which OCI only accepts in the tenancy's home region, so they live in the [`oci-iam-user`](../oci-iam-user) module (see the last example). Generate the SMTP credential for that user in the OCI console.
 
@@ -46,8 +46,6 @@ After applying, publish the DNS records from the `dkim_cname_record` and `return
 | dkim_cname_record | The DKIM CNAME record to publish (`name`, `value`). |
 | return_path_cname_record | The return path CNAME record to publish (`name`, `value`). |
 | approved_sender_ids | Map of approved sender email addresses to their OCIDs. |
-| smtp_endpoint | The SMTP submission endpoint for the region. |
-| http_submit_endpoint | The HTTPS submission endpoint for the region. |
 
 ## Usage examples
 
@@ -119,7 +117,7 @@ module "email" {
   approved_senders = ["noreply@example.com"]
 }
 
-# SMTP host: module.email.smtp_endpoint (port 587, STARTTLS)
+# SMTP host: smtp.email.<region>.oci.oraclecloud.com (port 587, STARTTLS)
 # Username/password: generate in the console under
 #   Identity → Users → myapp-prod-smtp → SMTP Credentials
 ```
