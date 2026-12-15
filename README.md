@@ -84,6 +84,8 @@ don't edit the table by hand.
 | `mongodb-advance` | [v1.0.0](https://github.com/opstimus/terraform-modules/tree/mongodb-advance/v1.0.0) |
 | `oci-backend-set` | [v1.0.0](https://github.com/opstimus/terraform-modules/tree/oci-backend-set/v1.0.0) |
 | `oci-container-instances` | [v1.0.0](https://github.com/opstimus/terraform-modules/tree/oci-container-instances/v1.0.0) |
+| `oci-email` | [v1.0.0](https://github.com/opstimus/terraform-modules/tree/oci-email/v1.0.0) |
+| `oci-iam-user` | — (unreleased) |
 | `oci-instance` | [v1.1.0](https://github.com/opstimus/terraform-modules/tree/oci-instance/v1.1.0) |
 | `oci-kms-key` | [v1.0.0](https://github.com/opstimus/terraform-modules/tree/oci-kms-key/v1.0.0) |
 | `oci-kms-vault` | [v1.0.0](https://github.com/opstimus/terraform-modules/tree/oci-kms-vault/v1.0.0) |
