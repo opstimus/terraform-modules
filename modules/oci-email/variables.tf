@@ -36,7 +36,7 @@ variable "dkim_selector" {
 }
 
 variable "enable_return_path" {
-  description = "Whether to create a custom return path (bounce address) for the email domain."
+  description = "Whether to create a custom return path (bounce address) for the email domain. OCI only allows this once the domain's DKIM is ACTIVE, so on a new domain apply with false first, publish the DKIM CNAME, wait for it to become ACTIVE, then set true and apply again."
   type        = bool
   default     = false
 }

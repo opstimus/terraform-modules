@@ -8,6 +8,16 @@ The SMTP user and its `email-family` policy are identity resources, which OCI on
 
 After applying, publish the DNS records from the `dkim_cname_record` and `return_path_cname_record` outputs. Also add an SPF TXT record for the domain (e.g., `v=spf1 include:rp.oracleemaildelivery.com ~all`, using the include for your region). DKIM moves from `CREATING` to `ACTIVE` once OCI detects the CNAME.
 
+### Custom return path needs two applies
+
+OCI rejects a custom return path until the domain's DKIM is `ACTIVE` (or the domain is verified), and DKIM only becomes active after its CNAME is published. Terraform can't wait for DNS, so on a new domain:
+
+1. Apply with `enable_return_path = false` (the default).
+2. Publish the `dkim_cname_record` in DNS and wait until the DKIM shows **Active** in the console.
+3. Set `enable_return_path = true`, apply again, then publish the `return_path_cname_record`.
+
+If you enable it on the first apply, the apply fails with `400-InvalidParameter ... should have an active DKIM`. The domain and DKIM are still created, so you can finish steps 2 and 3 from there.
+
 ## Requirements
 
 | Name      | Version   |
@@ -31,7 +41,7 @@ After applying, publish the DNS records from the `dkim_cname_record` and `return
 | domain_name | The email domain to send from. Must be unique within the tenancy. | `string` | - | yes |
 | description | Description of the email domain. | `string` | `"<project>-<environment> email domain"` | no |
 | dkim_selector | DKIM selector name. Must be unique for the domain across all OCI regions. | `string` | `"<project>-<environment>"` | no |
-| enable_return_path | Whether to create a custom return path for the email domain. | `bool` | `false` | no |
+| enable_return_path | Whether to create a custom return path for the email domain. Requires DKIM to be `ACTIVE` first (see above). | `bool` | `false` | no |
 | return_path_name | Custom return path domain (a subdomain of `domain_name`). Null lets OCI generate one. | `string` | `null` | no |
 | approved_senders | Email addresses to register as approved senders. | `list(string)` | `[]` | no |
 | tags | Free-form tags to apply to the email resources. | `map(string)` | `null` | no |
@@ -76,7 +86,7 @@ module "email" {
   domain_name    = "example.com"
 
   dkim_selector      = "myapp-prod-fra-20261214"
-  enable_return_path = true
+  enable_return_path = true # only after DKIM is ACTIVE (second apply)
   return_path_name   = "bounce.example.com"
 
   approved_senders = ["noreply@example.com", "alerts@example.com"]
