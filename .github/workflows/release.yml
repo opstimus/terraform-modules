@@ -51,6 +51,8 @@ on:
           - oci-postgresql
           - oci-redis
           - oci-vcn
+          - oci-email
+          - oci-iam-user
           - postgresql
       bump:
         description: "Semver bump"
