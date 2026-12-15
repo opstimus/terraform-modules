@@ -2,11 +2,26 @@
 
 ## Description
 
-Provisions an Oracle Cloud Infrastructure Container Registry (OCIR) repository, private by default, with optional immutable tags, a readme, and optional vulnerability scanning of pushed images.
+Provisions an Oracle Cloud Infrastructure Container Registry (OCIR) repository, private by default, with optional immutable tags, a readme, optional vulnerability scanning of pushed images, and an optional IAM user that can push and pull this repository only.
 
 The repository is named `<project>-<service>` unless you set `repository_name`.
 
-This module doesn't create users, policies or auth tokens. For a CI user that pushes images, use the [`oci-iam-user`](../oci-iam-user) module with a `repos` policy, then generate an auth token for that user in the console (see the last example).
+### IAM user for push and pull
+
+With `create_iam_user = true` the module creates a user, a group, the user's membership in that group, and a tenancy policy, all named `<repository_name>-ocir` (slashes become dashes). The policy grants push and pull on this repository only:
+
+```
+Allow group <name> to use repos in compartment id <compartment_id> where target.repo.name = '<repository_name>'
+```
+
+The module doesn't generate the auth token. Create it in the console under **Identity → Users → `<name>` → Auth Tokens**, then:
+
+```sh
+docker login <registry-host> -u '<docker_username output>' -p '<auth-token>'
+docker push <registry-host>/<repository_path>:<tag>
+```
+
+IAM resources are only accepted in the tenancy's **home region**. If this repository lives in another region, leave `create_iam_user = false` and use the [`oci-iam-user`](../oci-iam-user) module with a home-region provider instead.
 
 ### Image URL
 
@@ -38,7 +53,10 @@ Images are addressed as `<registry-host>/<namespace>/<repository_name>:<tag>`. T
 | readme_content | Markdown readme shown for the repository in the console. | `string` | `null` | no |
 | scan_images | Whether to scan images for vulnerabilities with OCI Vulnerability Scanning. | `bool` | `false` | no |
 | scan_image_count | How many of the most recently pushed images to scan. | `number` | `1` | no |
-| tags | Free-form tags to apply to the repository and scanning resources. | `map(string)` | `null` | no |
+| create_iam_user | Whether to create an IAM user, group and policy with push and pull access to this repository only. | `bool` | `false` | no |
+| tenancy_ocid | The OCID of the tenancy. Required when `create_iam_user` is true. | `string` | `null` | no |
+| iam_user_email | Email address of the IAM user. Required by some tenancies that use identity domains. | `string` | `null` | no |
+| tags | Free-form tags to apply to the repository, scanning and IAM resources. | `map(string)` | `null` | no |
 
 ## Outputs
 
@@ -49,6 +67,9 @@ Images are addressed as `<registry-host>/<namespace>/<repository_name>:<tag>`. T
 | namespace | The tenancy's Object Storage namespace, used in the registry path. |
 | repository_path | `<namespace>/<repository_name>`, to prefix with the registry host. |
 | scan_target_id | The OCID of the vulnerability scan target, if scanning is enabled. |
+| iam_user_id | The OCID of the IAM user, if `create_iam_user` is true. |
+| iam_user_name | The name of the IAM user, if `create_iam_user` is true. |
+| docker_username | The `docker login` username (`<namespace>/<user_name>`), if `create_iam_user` is true. Users in a non-default identity domain use `<namespace>/<domain>/<user_name>`. |
 
 ## Vulnerability scanning
 
@@ -91,33 +112,19 @@ module "registry" {
 }
 ```
 
-### With a CI user from `oci-iam-user`
+### With a push/pull IAM user
 
 ```hcl
-module "ci_user" {
-  source    = "git::https://github.com/opstimus/terraform-modules.git//modules/oci-iam-user?ref=oci-iam-user/v<RELEASE>"
-  providers = { oci = oci.home }
-
-  project      = "myapp"
-  environment  = "prod"
-  name         = "ci"
-  tenancy_ocid = "ocid1.tenancy.oc1..exampleuniqueID"
-
-  policy_statements = ["Allow group {group} to manage repos in compartment myapp"]
-}
-
 module "registry" {
   source = "git::https://github.com/opstimus/terraform-modules.git//modules/oci-ocr?ref=oci-ocr/v<RELEASE>"
 
   project        = "myapp"
   service        = "backend"
   compartment_id = "ocid1.compartment.oc1..exampleuniqueID"
-}
 
-# Generate an auth token for the user in the console:
-#   Identity → Users → myapp-prod-ci → Auth Tokens
-# docker login <registry-host> -u '<namespace>/myapp-prod-ci' -p '<auth-token>'
-# docker push <registry-host>/<repository_path>:<tag>
+  create_iam_user = true
+  tenancy_ocid    = "ocid1.tenancy.oc1..exampleuniqueID"
+}
 ```
 
-For pull-only access (e.g., a runtime user), use `read repos` instead of `manage repos`.
+Then generate an auth token for `myapp-backend-ocir` in the console and log in with the `docker_username` output.

@@ -44,3 +44,49 @@ resource "oci_vulnerability_scanning_container_scan_target" "main" {
     repositories   = [oci_artifacts_container_repository.main.display_name]
   }
 }
+
+locals {
+  iam_name = "${replace(local.name, "/", "-")}-ocir"
+}
+
+resource "oci_identity_user" "main" {
+  count          = var.create_iam_user ? 1 : 0
+  compartment_id = var.tenancy_ocid
+  name           = local.iam_name
+  description    = "Push and pull access to the ${local.name} container repository"
+  email          = var.iam_user_email
+  freeform_tags  = var.tags
+
+  lifecycle {
+    precondition {
+      condition     = var.tenancy_ocid != null
+      error_message = "tenancy_ocid is required when create_iam_user is true."
+    }
+  }
+}
+
+resource "oci_identity_group" "main" {
+  count          = var.create_iam_user ? 1 : 0
+  compartment_id = var.tenancy_ocid
+  name           = local.iam_name
+  description    = "Push and pull access to the ${local.name} container repository"
+  freeform_tags  = var.tags
+}
+
+resource "oci_identity_user_group_membership" "main" {
+  count    = var.create_iam_user ? 1 : 0
+  user_id  = oci_identity_user.main[0].id
+  group_id = oci_identity_group.main[0].id
+}
+
+resource "oci_identity_policy" "main" {
+  count          = var.create_iam_user ? 1 : 0
+  compartment_id = var.tenancy_ocid
+  name           = local.iam_name
+  description    = "Push and pull access to the ${local.name} container repository"
+  freeform_tags  = var.tags
+
+  statements = [
+    "Allow group ${oci_identity_group.main[0].name} to use repos in compartment id ${var.compartment_id} where target.repo.name = '${oci_artifacts_container_repository.main.display_name}'",
+  ]
+}
