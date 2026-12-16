@@ -42,6 +42,7 @@ resource "oci_vulnerability_scanning_container_scan_target" "main" {
 }
 
 resource "oci_identity_policy" "ocir_policy" {
+  count          = var.create_container_instance_policy ? 1 : 0
   compartment_id = var.compartment_id
   name           = "${var.project}-${var.service}-ocir-policy"
   description    = "OCIR Pull access to the container instances"
@@ -90,6 +91,6 @@ resource "oci_identity_policy" "main" {
   freeform_tags  = var.tags
 
   statements = [
-    "Allow group 'Default'/'${oci_identity_group.main[0].name}' to manage repos in compartment id ${var.compartment_id}"
+    "Allow group 'Default'/'${oci_identity_group.main[0].name}' to use repos in compartment id ${var.compartment_id} where target.repo.name = '${oci_artifacts_container_repository.main.display_name}'"
   ]
 }

@@ -2,7 +2,7 @@
 
 ## Description
 
-Provisions an Oracle Cloud Infrastructure Container Registry (OCIR) repository, private by default, with optional immutable tags, a readme, optional vulnerability scanning of pushed images, a policy that lets Container Instances pull images, and an optional IAM user that can push and pull images.
+Provisions an Oracle Cloud Infrastructure Container Registry (OCIR) repository, private by default, with optional immutable tags, a readme, optional vulnerability scanning of pushed images, an optional policy that lets Container Instances pull images, and an optional IAM user that can push and pull this repository only.
 
 ### Naming
 
@@ -15,19 +15,23 @@ Provisions an Oracle Cloud Infrastructure Container Registry (OCIR) repository, 
 
 ### Container Instances pull policy
 
-The module always creates a policy in `compartment_id` that lets OCI Container Instances in that compartment pull images:
+With `create_container_instance_policy = true` (the default) the module creates a policy in `compartment_id` that lets OCI Container Instances in that compartment pull images:
 
 ```
 Allow any-user to read repos in compartment id <compartment_id> where ALL {request.principal.type = 'computecontainerinstance'}
 ```
 
+The policy covers every repository in the compartment, so one is enough per compartment. When several services share a compartment, leave it `true` on one module call and set it to `false` on the rest.
+
 ### IAM user for push and pull
 
-With `create_iam_user = true` the module creates a user and a group in the `Default` identity domain, adds the user to the group, and creates a tenancy policy, all named `<project>-<service>-ocir`. The policy grants the group full access to repositories in `compartment_id` (push, pull, create and delete):
+With `create_iam_user = true` the module creates a user and a group in the `Default` identity domain, adds the user to the group, and creates a tenancy policy, all named `<project>-<service>-ocir`. The policy grants the group push and pull on this repository only:
 
 ```
-Allow group 'Default'/'<project>-<service>-ocir' to manage repos in compartment id <compartment_id>
+Allow group 'Default'/'<project>-<service>-ocir' to use repos in compartment id <compartment_id> where target.repo.name = '<project>-<service>'
 ```
+
+The user can't create or delete repositories or touch any other repository. Pushing an image name that doesn't match an existing repository fails instead of creating a new one.
 
 The module doesn't generate the auth token. Create it in the console under **Identity → Domains → Default → Users → `<project>-<service>-ocir` → Auth Tokens**, then:
 
@@ -36,7 +40,7 @@ docker login <registry-host> -u '<docker_username output>' -p '<auth-token>'
 docker push <registry-host>/<repository_path>:<tag>
 ```
 
-IAM resources, including both policies, are only accepted in the tenancy's **home region**, so apply this module with a provider pointing at the home region.
+IAM resources, including both policies, are only accepted in the tenancy's **home region**. With `create_container_instance_policy` or `create_iam_user` set to `true`, apply this module with a provider pointing at the home region. With both `false`, it creates no IAM resources and can run in any region.
 
 ### Image URL
 
@@ -67,7 +71,8 @@ Images are addressed as `<registry-host>/<namespace>/<project>-<service>:<tag>`.
 | readme_content | Markdown readme shown for the repository in the console. | `string` | `null` | no |
 | scan_images | Whether to scan images for vulnerabilities with OCI Vulnerability Scanning. | `bool` | `false` | no |
 | scan_image_count | How many of the most recently pushed images to scan. | `number` | `1` | no |
-| create_iam_user | Whether to create an IAM user, group and policy with `manage repos` access in `compartment_id`. | `bool` | `false` | no |
+| create_container_instance_policy | Whether to create the policy that lets Container Instances in `compartment_id` pull images. Create it once per compartment. | `bool` | `true` | no |
+| create_iam_user | Whether to create an IAM user, group and policy with push and pull access to this repository only. | `bool` | `false` | no |
 | tenancy_ocid | The OCID of the tenancy. Required when `create_iam_user` is true. | `string` | `null` | no |
 | iam_user_email | Email address of the IAM user. Required by some tenancies that use identity domains. | `string` | `null` | no |
 | tags | Free-form tags to apply to the repository, scanning, policy and IAM resources. | `map(string)` | `null` | no |
@@ -142,3 +147,27 @@ module "registry" {
 ```
 
 Then generate an auth token for `myapp-backend-ocir` in the console and log in with the `docker_username` output.
+
+### Several services in one compartment
+
+Create the Container Instances pull policy once and turn it off for the other services:
+
+```hcl
+module "registry_backend" {
+  source = "git::https://github.com/opstimus/terraform-modules.git//modules/oci-ocir?ref=oci-ocir/v<RELEASE>"
+
+  project        = "myapp"
+  service        = "backend"
+  compartment_id = "ocid1.compartment.oc1..exampleuniqueID"
+}
+
+module "registry_frontend" {
+  source = "git::https://github.com/opstimus/terraform-modules.git//modules/oci-ocir?ref=oci-ocir/v<RELEASE>"
+
+  project        = "myapp"
+  service        = "frontend"
+  compartment_id = "ocid1.compartment.oc1..exampleuniqueID"
+
+  create_container_instance_policy = false
+}
+```

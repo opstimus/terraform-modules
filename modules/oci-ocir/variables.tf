@@ -48,8 +48,14 @@ variable "scan_image_count" {
   }
 }
 
+variable "create_container_instance_policy" {
+  description = "Whether to create the policy that lets Container Instances in compartment_id pull images. It covers the whole compartment, so create it once per compartment: true on one module call, false on the rest."
+  type        = bool
+  default     = true
+}
+
 variable "create_iam_user" {
-  description = "Whether to create an IAM user, group and policy with manage access to repositories in compartment_id (push, pull, create and delete). Generate the user's auth token in the console. IAM resources must be created in the tenancy's home region."
+  description = "Whether to create an IAM user, group and policy with push and pull access to this repository only. Generate the user's auth token in the console. IAM resources must be created in the tenancy's home region."
   type        = bool
   default     = false
 }
