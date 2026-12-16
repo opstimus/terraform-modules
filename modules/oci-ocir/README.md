@@ -2,7 +2,7 @@
 
 ## Description
 
-Provisions an Oracle Cloud Infrastructure Container Registry (OCIR) repository, private by default, with optional immutable tags, a readme, optional vulnerability scanning of pushed images, an optional policy that lets Container Instances pull images, and an optional IAM user that can push and pull this repository only.
+Provisions an Oracle Cloud Infrastructure Container Registry (OCIR) repository, private by default, with optional immutable tags, a readme, optional vulnerability scanning of pushed images, an optional policy that lets Container Instances pull images, and an optional IAM user that can push and pull images.
 
 ### Naming
 
@@ -25,13 +25,13 @@ The policy covers every repository in the compartment, so one is enough per comp
 
 ### IAM user for push and pull
 
-With `create_iam_user = true` the module creates a user and a group in the `Default` identity domain, adds the user to the group, and creates a tenancy policy, all named `<project>-<service>-ocir`. The policy grants the group push and pull on this repository only:
+With `create_iam_user = true` the module creates a user and a group in the `Default` identity domain, adds the user to the group, and creates a tenancy policy, all named `<project>-<service>-ocir`. The policy grants the group:
 
 ```
-Allow group 'Default'/'<project>-<service>-ocir' to use repos in compartment id <compartment_id> where target.repo.name = '<project>-<service>'
+Allow group 'Default'/'<project>-<service>-ocir' to manage repos in compartment id <compartment_id>
 ```
 
-The user can't create or delete repositories or touch any other repository. Pushing an image name that doesn't match an existing repository fails instead of creating a new one.
+The user can push to, pull from, create and delete **any repository in `compartment_id`**, not only this one. OCIR rejects layer uploads under narrower policies: both `use repos` and a `where target.repo.name = ...` condition fail with `not authorized`. To keep each CI user's access small, put each project's repositories in their own compartment.
 
 The module doesn't generate the auth token. Create it in the console under **Identity → Domains → Default → Users → `<project>-<service>-ocir` → Auth Tokens**, then:
 
@@ -72,7 +72,7 @@ Images are addressed as `<registry-host>/<namespace>/<project>-<service>:<tag>`.
 | scan_images | Whether to scan images for vulnerabilities with OCI Vulnerability Scanning. | `bool` | `false` | no |
 | scan_image_count | How many of the most recently pushed images to scan. | `number` | `1` | no |
 | create_container_instance_policy | Whether to create the policy that lets Container Instances in `compartment_id` pull images. Create it once per compartment. | `bool` | `true` | no |
-| create_iam_user | Whether to create an IAM user, group and policy with push and pull access to this repository only. | `bool` | `false` | no |
+| create_iam_user | Whether to create an IAM user, group and policy with `manage repos` access to every repository in `compartment_id`. | `bool` | `false` | no |
 | tenancy_ocid | The OCID of the tenancy. Required when `create_iam_user` is true. | `string` | `null` | no |
 | iam_user_email | Email address of the IAM user. Required by some tenancies that use identity domains. | `string` | `null` | no |
 | tags | Free-form tags to apply to the repository, scanning, policy and IAM resources. | `map(string)` | `null` | no |

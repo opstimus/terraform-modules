@@ -87,11 +87,12 @@ resource "oci_identity_policy" "main" {
   count          = var.create_iam_user ? 1 : 0
   compartment_id = var.tenancy_ocid
   name           = "${var.project}-${var.service}-ocir"
-  description    = "Push and pull access to the ${var.project}-${var.service} container repository"
+  description    = "Push and pull access to container repositories in the ${var.project}-${var.service} repository's compartment"
   freeform_tags  = var.tags
 
+  # OCIR denies layer uploads under "use repos" or a target.repo.name condition,
+  # so pushing needs "manage repos" on the whole compartment.
   statements = [
-    "Allow group 'Default'/'${oci_identity_group.main[0].name}' to inspect repos in tenancy",
-    "Allow group 'Default'/'${oci_identity_group.main[0].name}' to use repos in compartment id ${var.compartment_id} where target.repo.name = '${oci_artifacts_container_repository.main.display_name}'"
+    "Allow group 'Default'/'${oci_identity_group.main[0].name}' to manage repos in compartment id ${var.compartment_id}"
   ]
 }
