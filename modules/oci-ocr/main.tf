@@ -1,10 +1,6 @@
-locals {
-  name = coalesce(var.repository_name, "${var.project}-${var.service}")
-}
-
 resource "oci_artifacts_container_repository" "main" {
   compartment_id = var.compartment_id
-  display_name   = local.name
+  display_name   = "${var.project}-${var.service}"
   is_public      = var.is_public
   is_immutable   = var.is_immutable
   freeform_tags  = var.tags
@@ -21,7 +17,7 @@ resource "oci_artifacts_container_repository" "main" {
 resource "oci_vulnerability_scanning_container_scan_recipe" "main" {
   count          = var.scan_images ? 1 : 0
   compartment_id = var.compartment_id
-  display_name   = "${local.name}-scan-recipe"
+  display_name   = "${var.project}-${var.service}-scan-recipe"
   image_count    = var.scan_image_count
   freeform_tags  = var.tags
 
@@ -34,8 +30,8 @@ resource "oci_vulnerability_scanning_container_scan_target" "main" {
   count                    = var.scan_images ? 1 : 0
   compartment_id           = var.compartment_id
   container_scan_recipe_id = oci_vulnerability_scanning_container_scan_recipe.main[0].id
-  display_name             = "${local.name}-scan-target"
-  description              = "Vulnerability scanning for ${local.name}"
+  display_name             = "${var.project}-${var.service}-scan-target"
+  description              = "Vulnerability scanning for ${var.project}-${var.service}"
   freeform_tags            = var.tags
 
   target_registry {
@@ -45,15 +41,22 @@ resource "oci_vulnerability_scanning_container_scan_target" "main" {
   }
 }
 
-locals {
-  iam_name = "${replace(local.name, "/", "-")}-ocir"
+resource "oci_identity_policy" "ocir_policy" {
+  compartment_id = var.compartment_id
+  name           = "${var.project}-${var.service}-ocir-policy"
+  description    = "OCIR Pull access to the container instances"
+  freeform_tags  = var.tags
+
+  statements = [
+    "Allow any-user to read repos in compartment id ${var.compartment_id} where ALL {request.principal.type = 'computecontainerinstance'}"
+  ]
 }
 
 resource "oci_identity_user" "main" {
   count          = var.create_iam_user ? 1 : 0
   compartment_id = var.tenancy_ocid
-  name           = local.iam_name
-  description    = "Push and pull access to the ${local.name} container repository"
+  name           = "${var.project}-${var.service}-ocir"
+  description    = "Push and pull access to the ${var.project}-${var.service} container repository"
   email          = var.iam_user_email
   freeform_tags  = var.tags
 
@@ -68,8 +71,8 @@ resource "oci_identity_user" "main" {
 resource "oci_identity_group" "main" {
   count          = var.create_iam_user ? 1 : 0
   compartment_id = var.tenancy_ocid
-  name           = local.iam_name
-  description    = "Push and pull access to the ${local.name} container repository"
+  name           = "${var.project}-${var.service}-ocir"
+  description    = "Push and pull access to the ${var.project}-${var.service} container repository"
   freeform_tags  = var.tags
 }
 
@@ -82,11 +85,11 @@ resource "oci_identity_user_group_membership" "main" {
 resource "oci_identity_policy" "main" {
   count          = var.create_iam_user ? 1 : 0
   compartment_id = var.tenancy_ocid
-  name           = local.iam_name
-  description    = "Push and pull access to the ${local.name} container repository"
+  name           = "${var.project}-${var.service}-ocir"
+  description    = "Push and pull access to the ${var.project}-${var.service} container repository"
   freeform_tags  = var.tags
 
   statements = [
-    "Allow group ${oci_identity_group.main[0].name} to use repos in compartment id ${var.compartment_id} where target.repo.name = '${oci_artifacts_container_repository.main.display_name}'",
+    "Allow group 'Default'/'${var.project}-${var.service}-ocir' to manage repos in compartment id ${var.compartment_id}"
   ]
 }
