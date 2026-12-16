@@ -91,6 +91,7 @@ resource "oci_identity_policy" "main" {
   freeform_tags  = var.tags
 
   statements = [
+    "Allow group 'Default'/'${oci_identity_group.main[0].name}' to inspect repos in tenancy",
     "Allow group 'Default'/'${oci_identity_group.main[0].name}' to use repos in compartment id ${var.compartment_id} where target.repo.name = '${oci_artifacts_container_repository.main.display_name}'"
   ]
 }
