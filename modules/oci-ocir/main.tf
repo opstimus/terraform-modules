@@ -90,6 +90,6 @@ resource "oci_identity_policy" "main" {
   freeform_tags  = var.tags
 
   statements = [
-    "Allow group 'Default'/'${var.project}-${var.service}-ocir' to manage repos in compartment id ${var.compartment_id}"
+    "Allow group 'Default'/'${oci_identity_group.main[0].name}' to manage repos in compartment id ${var.compartment_id}"
   ]
 }

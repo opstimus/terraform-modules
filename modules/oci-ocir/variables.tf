@@ -13,17 +13,6 @@ variable "compartment_id" {
   type        = string
 }
 
-variable "repository_name" {
-  description = "Overrides the repository name. May contain slashes to group repositories (e.g., myapp/backend). Must be unique within the tenancy's registry namespace."
-  type        = string
-  default     = null
-
-  validation {
-    condition     = var.repository_name == null || can(regex("^[a-z0-9]+([._/-][a-z0-9]+)*$", var.repository_name))
-    error_message = "repository_name must be lowercase letters and digits, optionally separated by '.', '_', '-' or '/'."
-  }
-}
-
 variable "is_public" {
   description = "Whether anyone can pull images from the repository without authenticating."
   type        = bool
@@ -60,7 +49,7 @@ variable "scan_image_count" {
 }
 
 variable "create_iam_user" {
-  description = "Whether to create an IAM user, group and policy with push and pull access to this repository only. Generate the user's auth token in the console. IAM resources must be created in the tenancy's home region."
+  description = "Whether to create an IAM user, group and policy with manage access to repositories in compartment_id (push, pull, create and delete). Generate the user's auth token in the console. IAM resources must be created in the tenancy's home region."
   type        = bool
   default     = false
 }
@@ -78,7 +67,7 @@ variable "iam_user_email" {
 }
 
 variable "tags" {
-  description = "Free-form tags to apply to the repository and scanning resources."
+  description = "Free-form tags to apply to the repository, scanning, policy and IAM resources."
   type        = map(string)
   default     = null
 }
